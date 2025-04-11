@@ -90,13 +90,6 @@ int scene_num_buildings(const struct Scene* scene);
  */
 int scene_num_houses(const struct Scene* scene);
 
-/**
- * Returns the type of construction as a string
- *
- * @param construction  The construction
- * @return              The type
- */
-const char* construction_type(const struct Construction* construction);
 
 /**
  * Prints the quality of the scene to stdout
