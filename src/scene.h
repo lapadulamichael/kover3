@@ -146,5 +146,12 @@ void add_construction(struct Scene* scene,
 void add_antenna(struct Scene* scene,
                  const struct Antenna* antenna,
                  bool validate);
+
+/**
+ * Frees antennas and constructions from a scene
+ *
+ * @param scene     The scene from which the strucs will be freed
+ */
 void free_scene(struct Scene* scene);
+
 #endif
