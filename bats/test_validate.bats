@@ -234,6 +234,6 @@ setup() {
   run kover validate < "$examples_dir"/2b_overlapping_bug.invalid
   [ "$status" -eq 1 ]
   assert_line "not ok"
-  assert_line "error: building b1 and house b2 are overlapping"
+  assert_line "error: building b1 and building b2 are overlapping"
 }
 
