@@ -70,7 +70,6 @@ bool are_constructions_overlapping(const struct Construction* construction1,
                                    construction2->y + construction2->h);
 }
 
-
 /**
  * Checks if the constructions of a scene are valid.
  *
