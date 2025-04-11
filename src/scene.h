@@ -146,5 +146,5 @@ void add_construction(struct Scene* scene,
 void add_antenna(struct Scene* scene,
                  const struct Antenna* antenna,
                  bool validate);
-
+void free_scene(struct Scene* scene);
 #endif

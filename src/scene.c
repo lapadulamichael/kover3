@@ -295,6 +295,8 @@ char quality(const struct Scene* scene,
 void initialize_empty_scene(struct Scene* scene) {
   scene->num_constructions = 0;
   scene->num_antennas = 0;
+  scene->antennas = NULL;
+  scene->constructions = NULL;
 }
 
 void load_scene_from_stdin(struct Scene* scene, bool validate) {
@@ -492,4 +494,9 @@ void add_antenna(struct Scene* scene,
   scene_antenna->y = antenna->y;
   scene_antenna->r = antenna->r;
   ++scene->num_antennas;
+}
+
+void free_scene(struct Scene* scene) {
+  free(scene->antennas);
+  free(scene->constructions);
 }
