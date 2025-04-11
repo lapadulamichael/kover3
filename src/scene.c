@@ -70,16 +70,6 @@ bool are_constructions_overlapping(const struct Construction* construction1,
                                    construction2->y + construction2->h);
 }
 
-/**
- * Indicates if two antennas have the same position
- *
- * @param antenna1  The first antenna
- * @param antenna2  The second antenna
- */
-bool have_antennas_same_position(const struct Antenna* antenna1,
-                                 const struct Antenna* antenna2) {
-  return antenna1->x == antenna2->x && antenna1->y == antenna2->y;
-}
 
 /**
  * Checks if the constructions of a scene are valid.

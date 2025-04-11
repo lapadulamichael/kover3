@@ -1,6 +1,9 @@
 #ifndef SCENE_H_
 #define SCENE_H_
 
+#include "construction.h"
+#include "antenna.h"
+
 #include <stdbool.h>
 
 // Constants
@@ -38,18 +41,6 @@ struct Construction {
   int w;
   // The half height of the construction (half length in y direction)
   int h;
-};
-
-// An antenna
-struct Antenna {
-  // The identifier of the antenna
-  char id[MAX_LENGTH_ID + 1];
-  // The x coordinate of the antenna
-  int x;
-  // The y coordinate of the antenna
-  int y;
-  // The radius of the antenna
-  int r;
 };
 
 // A scene
