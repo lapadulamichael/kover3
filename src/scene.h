@@ -11,10 +11,6 @@
 
 // The maximum length of an identifier
 #define MAX_LENGTH_ID 10
-// The maximum number of constructions in a scene
-#define NUM_MAX_CONSTRUCTIONS 100
-// The maximum number of antennas in a scene
-#define NUM_MAX_ANTENNAS 100
 
 // Types
 // -----
@@ -24,11 +20,11 @@ struct Scene {
   // The number of constructions in the scene
   unsigned int num_constructions;
   // The constructions of the scene
-  struct Construction constructions[NUM_MAX_CONSTRUCTIONS];
+  struct Construction* constructions;
   // The number of antennas in the scene
   unsigned int num_antennas;
   // The antennas of the scene
-  struct Antenna antennas[NUM_MAX_ANTENNAS];
+  struct Antenna* antennas;
 };
 
 // Construction

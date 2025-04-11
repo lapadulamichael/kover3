@@ -458,6 +458,8 @@ void add_construction(struct Scene* scene,
       strcmp(construction->id, scene->constructions[c].id) == 0)
     report_error_non_unique_identifiers(construction_type(construction),
                                         construction->id, validate);
+  struct Construction* new_constructions = realloc(scene->constructions, (scene->num_constructions+1) * sizeof(*scene->constructions));
+  scene->constructions = new_constructions;
   for (unsigned int c2 = scene->num_constructions; c2 > c; --c2)
     scene->constructions[c2] = scene->constructions[c2 - 1];
   struct Construction* scene_construction = scene->constructions + c;
@@ -480,6 +482,8 @@ void add_antenna(struct Scene* scene,
   if (a < scene->num_antennas &&
       strcmp(antenna->id, scene->antennas[a].id) == 0)
     report_error_non_unique_identifiers("antenna", antenna->id, validate);
+  struct Antenna* new_antennas = realloc(scene->antennas, (scene->num_antennas+1) * sizeof(struct Antenna));
+  scene->antennas = new_antennas;
   for (unsigned int a2 = scene->num_antennas; a2 > a; --a2)
     scene->antennas[a2] = scene->antennas[a2 - 1];
   struct Antenna* scene_antenna = scene->antennas + a;
