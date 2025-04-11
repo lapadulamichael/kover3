@@ -29,6 +29,7 @@
   <component name="ChangeListManager">
     <list default="true" id="841395d4-8941-412f-8a94-0354243d7bce" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/test_validate.bats" beforeDir="false" afterPath="$PROJECT_DIR$/bats/test_validate.bats" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -118,8 +119,8 @@
     "RunOnceActivity.readMode.enableVisualFormatting": "true",
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
-    "git-widget-placeholder": "dynamic-allocation",
-    "last_opened_file_path": "/home/vboxuser/CLionProjects/inf3135-251-tp3/src",
+    "git-widget-placeholder": "fix-overlap",
+    "last_opened_file_path": "/home/vboxuser/CLionProjects/inf3135-251-tp3/examples",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -131,6 +132,7 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/examples" />
       <recent name="$PROJECT_DIR$/src" />
     </key>
   </component>
@@ -171,7 +173,7 @@
       <updated>1744214689036</updated>
       <workItem from="1744214690254" duration="548000" />
       <workItem from="1744215251978" duration="19380000" />
-      <workItem from="1744331454054" duration="10658000" />
+      <workItem from="1744331454054" duration="12802000" />
     </task>
     <servers />
   </component>
