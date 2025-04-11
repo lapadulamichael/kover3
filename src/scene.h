@@ -21,10 +21,15 @@ struct Scene {
   unsigned int num_constructions;
   // The constructions of the scene
   struct Construction* constructions;
+  // The capacity of constructions
+  unsigned int capacity_constructions;
+
   // The number of antennas in the scene
   unsigned int num_antennas;
   // The antennas of the scene
   struct Antenna* antennas;
+  // The capacity of antennas
+  unsigned int capacity_antennas;
 };
 
 // Construction
