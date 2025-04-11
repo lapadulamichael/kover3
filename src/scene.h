@@ -150,7 +150,7 @@ void add_antenna(struct Scene* scene,
 /**
  * Frees antennas and constructions from a scene
  *
- * @param scene     The scene from which the strucs will be freed
+ * @param scene     The scene from which the structs will be freed
  */
 void free_scene(struct Scene* scene);
 
