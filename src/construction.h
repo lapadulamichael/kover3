@@ -59,4 +59,5 @@ bool are_constructions_overlapping(const struct Construction* construction1,
  * @return              The type
  */
 const char* construction_type(const struct Construction* construction);
+
 #endif
