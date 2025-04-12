@@ -121,11 +121,11 @@ void run_validate_subcommand(void) {
 /**
  * Runs the draw subcommand
  */
-void run_draw_subcommand(void) {
+void run_draw_subcommand(const char* filename) {
   struct Scene scene;
   load_scene_from_stdin(&scene, false);
   validate_scene(&scene, false);
-  draw_scene(&scene);
+  draw_scene(&scene, filename);
   free_scene(&scene);
 }
 
@@ -153,8 +153,10 @@ int main(int argc, char* argv[]) {
     run_summarize_subcommand();
   else if (strcmp(subcommand, "validate") == 0)
     run_validate_subcommand();
-  else if (strcmp(subcommand, "draw") == 0)
-    run_draw_subcommand();
+  else if (strcmp(subcommand, "draw") == 0) {
+    const char* filename = argv[2];
+    run_draw_subcommand(filename);
+  }
   else
     report_error_unrecognized_subcommand(subcommand);
   return 0;

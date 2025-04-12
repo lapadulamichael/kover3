@@ -131,8 +131,9 @@ void print_scene_bounding_box(const struct Scene* scene);
  * Creates a drawing that represents a scene
  *
  * @param scene  The scene that gets drawn
+ * @param filename The name of the file that will be created
  */
-void draw_scene(struct Scene* scene);
+void draw_scene(struct Scene* scene, const char* filename);
 
 // Modifiers
 // ---------
