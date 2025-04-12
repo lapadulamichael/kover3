@@ -448,6 +448,10 @@ void print_scene_bounding_box(const struct Scene* scene) {
   printf("bounding box [%d, %d] x [%d, %d]\n", xmin, xmax, ymin, ymax);
 }
 
+void draw_scene(struct Scene* scene) {
+
+}
+
 // Modifiers
 // ---------
 

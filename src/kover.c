@@ -125,12 +125,12 @@ void run_draw_subcommand(void) {
   struct Scene scene;
   load_scene_from_stdin(&scene, false);
   validate_scene(&scene, false);
+  draw_scene(&scene);
   free_scene(&scene);
 }
 
 // Main function
 // -------------
-
 /**
  * Main function
  *
@@ -152,7 +152,7 @@ int main(int argc, char* argv[]) {
   else if (strcmp(subcommand, "summarize") == 0)
     run_summarize_subcommand();
   else if (strcmp(subcommand, "validate") == 0)
-    run_validate_subcommand();
+    run_draw_subcommand();
   else if (strcmp(subcommand, "draw") == 0)
     run_validate_subcommand();
   else

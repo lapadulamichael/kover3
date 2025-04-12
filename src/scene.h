@@ -127,6 +127,13 @@ void print_scene_antennas(const struct Scene* scene);
  */
 void print_scene_bounding_box(const struct Scene* scene);
 
+/**
+ * Creates a drawing that represents a scene
+ *
+ * @param scene  The scene that gets drawn
+ */
+void draw_scene(struct Scene* scene);
+
 // Modifiers
 // ---------
 
