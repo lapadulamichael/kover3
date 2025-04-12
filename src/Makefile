@@ -1,6 +1,8 @@
 .PHONY: build clean
 
-CFLAGS = -Wall -Wextra
+CFLAGS = -Wall -Wextra $(shell pkg-config --cflags cairo)
+LDFLAGS = $(shell pkg-config --libs cairo)
+
 exec = kover
 modules = scene validation construction antenna
 modules_c_files = $(patsubst %,%.c,$(modules))
@@ -10,7 +12,7 @@ modules_o_files = $(patsubst %,%.o,$(modules))
 build: $(exec)
 
 $(exec): $(exec).o $(modules_o_files)
-	gcc $^ -o $@
+	gcc $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 $(exec).o: $(exec).c
 	gcc $(CFLAGS) -c $<
