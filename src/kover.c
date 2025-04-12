@@ -152,9 +152,9 @@ int main(int argc, char* argv[]) {
   else if (strcmp(subcommand, "summarize") == 0)
     run_summarize_subcommand();
   else if (strcmp(subcommand, "validate") == 0)
-    run_draw_subcommand();
-  else if (strcmp(subcommand, "draw") == 0)
     run_validate_subcommand();
+  else if (strcmp(subcommand, "draw") == 0)
+    run_draw_subcommand();
   else
     report_error_unrecognized_subcommand(subcommand);
   return 0;
