@@ -497,6 +497,27 @@ void draw_scene(struct Scene* scene, const char* filename) {
   cairo_translate(cr, margin - min_x * scale, margin - min_y * scale);
   cairo_scale(cr, scale, scale);
 
+  // Grille pointillée
+  cairo_set_source_rgba(cr, 0, 0, 0, 0.3);
+  cairo_set_line_width(cr, 0.05);
+  cairo_set_dash(cr, (double[]){0.2, 0.2}, 2, 0);
+
+  for (int x = min_x; x <= max_x; x++) {
+    cairo_move_to(cr, x, min_y);
+    cairo_line_to(cr, x, max_y);
+  }
+  for (int y = min_y; y <= max_y; y++) {
+    cairo_move_to(cr, min_x, y);
+    cairo_line_to(cr, max_x, y);
+  }
+  cairo_stroke(cr);
+  cairo_set_dash(cr, NULL, 0, 0); // enlever pointillé
+
+  //cadre
+  cairo_set_line_width(cr, 0.1);
+  cairo_rectangle(cr, min_x, min_y, max_x - min_x, max_y - min_y);
+  cairo_stroke(cr);
+
   cairo_destroy(cr);
   cairo_surface_destroy(surface);
 }
