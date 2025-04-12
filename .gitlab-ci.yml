@@ -6,6 +6,9 @@ stages:
 
 build:
   stage: build
+  before_script:
+    - apt-get update
+    - apt-get install -y pkg-config libcairo2-dev
   script:
     - make build
   artifacts:
