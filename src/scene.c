@@ -1,5 +1,7 @@
 #include "scene.h"
 
+#include <cairo.h>
+#include <cairo-svg.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -449,7 +451,13 @@ void print_scene_bounding_box(const struct Scene* scene) {
 }
 
 void draw_scene(struct Scene* scene, const char* filename) {
+  int WIDTH = 400;
+  int HEIGHT = 400;
+  cairo_surface_t *surface = cairo_svg_surface_create(filename, WIDTH, HEIGHT);
+  cairo_t *cr = cairo_create(surface);
 
+  cairo_destroy(cr);
+  cairo_surface_destroy(surface);
 }
 
 // Modifiers
