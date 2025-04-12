@@ -3,6 +3,7 @@
 #include <cairo.h>
 #include <cairo-svg.h>
 #include <limits.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -450,11 +451,51 @@ void print_scene_bounding_box(const struct Scene* scene) {
   printf("bounding box [%d, %d] x [%d, %d]\n", xmin, xmax, ymin, ymax);
 }
 
+void get_scene_bounds(const struct Scene* scene, int* min_x, int* max_x, int* min_y, int* max_y) {
+  if (scene->num_constructions == 0 && scene->num_antennas == 0) {
+    *min_x = *max_x = *min_y = *max_y = 0;
+    return;
+  }
+  *min_x = INT_MAX;
+  *min_y = INT_MAX;
+  *max_y = INT_MIN;
+  *max_x = INT_MIN;
+  for (unsigned int c = 0; c < scene->num_constructions; ++c) {
+    int x = scene->constructions[c].x,
+        y = scene->constructions[c].y,
+        w = scene->constructions[c].w,
+        h = scene->constructions[c].h;
+    *min_x = x - w < *min_x ? x - w : *min_x;
+    *max_x = x + w > *max_x ? x + w : *max_x;
+    *min_y = y - h < *min_y ? y - h : *min_y;
+    *max_y = y + h > *max_y ? y + h : *max_y;
+  }
+  for (unsigned int a = 0; a < scene->num_antennas; ++a) {
+    int x = scene->antennas[a].x,
+        y = scene->antennas[a].y,
+        r = scene->antennas[a].r;
+    *min_x = x - r < *min_x ? x - r : *min_x;
+    *max_x = x + r > *max_x ? x + r : *max_x;
+    *min_y = y - r < *min_y ? y - r : *min_y;
+    *max_y = y + r > *max_y ? y + r : *max_y;
+  }
+}
+
 void draw_scene(struct Scene* scene, const char* filename) {
-  int WIDTH = 400;
-  int HEIGHT = 400;
-  cairo_surface_t *surface = cairo_svg_surface_create(filename, WIDTH, HEIGHT);
-  cairo_t *cr = cairo_create(surface);
+  int min_x, max_x, min_y, max_y;
+  get_scene_bounds(scene, &min_x, &max_x, &min_y, &max_y);
+  int margin = 50;
+  int scale = 10;
+
+  int width = (max_x - min_x) * scale + 2 * margin;
+  int height = (max_y - min_y) * scale + 2 * margin;
+
+  cairo_surface_t* surface = cairo_svg_surface_create(filename, width, height);
+  cairo_t* cr = cairo_create(surface);
+
+  //create scene
+  cairo_translate(cr, margin - min_x * scale, margin - min_y * scale);
+  cairo_scale(cr, scale, scale);
 
   cairo_destroy(cr);
   cairo_surface_destroy(surface);
