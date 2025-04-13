@@ -569,8 +569,8 @@ void draw_scene(struct Scene* scene, const char* filename) {
     cairo_set_font_size(cr, 10);
     cairo_set_source_rgb(cr, 0, 0, 0);
 
-    double label_x = margin + (c->x + c->w / 2 - min_x) * scale;
-    double label_y = height - (margin + (c->y + c->h / 2 - min_y) * scale);
+    double label_x = margin + (c->x - min_x) * scale;
+    double label_y = height - (margin + (c->y - min_y) * scale);
     cairo_text_extents_t extents;
     cairo_text_extents(cr, c->id, &extents);
     cairo_move_to(cr, label_x - extents.width / 2, label_y + extents.height / 2);
