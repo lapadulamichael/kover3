@@ -481,7 +481,7 @@ void get_scene_bounds(const struct Scene* scene, int* min_x, int* max_x, int* mi
 
 void draw_grid(cairo_t* cr, const int min_x, const int min_y, const int max_x, const int max_y) {
   // Grille pointillée
-  cairo_set_source_rgba(cr, 1, 1, 1, 1);
+  cairo_set_source_rgba(cr, 0.2, 0.2, 0.2, 1);
   cairo_set_line_width(cr, 0.05);
   cairo_set_dash(cr, (double[]){0.2, 0.2}, 2, 0);
 
