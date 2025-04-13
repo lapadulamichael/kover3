@@ -30,3 +30,7 @@ setup() {
 @test "kover help handles memory correctly on a given scene" {
   $valgrind kover help
 }
+
+@test "kover draw handles memory correctly on a given scene" {
+  $valgrind kover draw ../test.svg < "$examples_dir"/3b2a.scene
+}

@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <fontconfig/fontconfig.h>
 
 #include "scene.h"
 #include "validation.h"
@@ -158,5 +159,6 @@ int main(int argc, char* argv[]) {
   }
   else
     report_error_unrecognized_subcommand(subcommand);
+  FcFini();
   return 0;
 }

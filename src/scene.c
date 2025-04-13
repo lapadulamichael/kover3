@@ -483,7 +483,6 @@ void get_scene_bounds(const struct Scene* scene, int* min_x, int* max_x, int* mi
 }
 
 void draw_scene(struct Scene* scene, const char* filename) {
-  FcInit();
   int min_x, max_x, min_y, max_y;
   get_scene_bounds(scene, &min_x, &max_x, &min_y, &max_y);
   int margin = 50;
@@ -494,6 +493,7 @@ void draw_scene(struct Scene* scene, const char* filename) {
 
   cairo_surface_t* surface = cairo_svg_surface_create(filename, width, height);
   cairo_t* cr = cairo_create(surface);
+  cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
 
   //create scene
   cairo_translate(cr, margin - min_x * scale, margin - min_y * scale);
@@ -523,7 +523,6 @@ void draw_scene(struct Scene* scene, const char* filename) {
 
   //graduation
   cairo_identity_matrix(cr);
-  cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
   cairo_set_font_size(cr, 10);
   cairo_set_source_rgb(cr, 0, 0, 0);
 
@@ -586,7 +585,6 @@ void draw_scene(struct Scene* scene, const char* filename) {
 
     cairo_save(cr);
     cairo_identity_matrix(cr);
-    cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
     cairo_set_font_size(cr, 10);
     cairo_set_source_rgb(cr, 0, 0, 0);
 
@@ -609,7 +607,6 @@ void draw_scene(struct Scene* scene, const char* filename) {
 
     cairo_save(cr);
     cairo_identity_matrix(cr);
-    cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
     cairo_set_font_size(cr, 10);
     cairo_set_source_rgb(cr, 0, 0, 0);
 
@@ -623,9 +620,10 @@ void draw_scene(struct Scene* scene, const char* filename) {
   }
 
   //free
+  cairo_font_face_t* font_face = cairo_get_font_face(cr);
+  cairo_font_face_destroy(font_face);
   cairo_destroy(cr);
   cairo_surface_destroy(surface);
-  FcFini();
 }
 
 // Modifiers
