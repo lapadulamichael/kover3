@@ -546,6 +546,62 @@ void draw_scene(struct Scene* scene, const char* filename) {
     cairo_move_to(cr, px, py);
     cairo_show_text(cr, label);
   }
+  cairo_translate(cr, margin - min_x * scale, height - margin + min_y * scale);
+  cairo_scale(cr, scale, -scale);
+
+  //draw construction
+  for (unsigned int i = 0; i < scene->num_constructions; i++) {
+    const struct Construction* c = &scene->constructions[i];
+    if (c->type == BUILDING)
+      cairo_set_source_rgb(cr, 0, 0, 1.0);
+    else
+      cairo_set_source_rgb(cr, 0.5, 0.2, 0.5);
+
+    cairo_rectangle(cr, c->x-c->w, c->y-c->h, c->w*2, c->h*2);
+    cairo_fill_preserve(cr);
+    cairo_set_source_rgb(cr, 0, 0, 0);
+    cairo_set_line_width(cr, 0.05);
+    cairo_stroke(cr);
+
+    cairo_save(cr);
+    cairo_identity_matrix(cr);
+    cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
+    cairo_set_font_size(cr, 10);
+    cairo_set_source_rgb(cr, 0, 0, 0);
+
+    double label_x = margin + (c->x + c->w / 2 - min_x) * scale;
+    double label_y = height - (margin + (c->y + c->h / 2 - min_y) * scale);
+    cairo_text_extents_t extents;
+    cairo_text_extents(cr, c->id, &extents);
+    cairo_move_to(cr, label_x - extents.width / 2, label_y + extents.height / 2);
+    cairo_show_text(cr, c->id);
+    cairo_restore(cr);
+  }
+
+  //draw antenna
+  for (unsigned int i = 0; i < scene->num_antennas; i++) {
+    const struct Antenna* a = &scene->antennas[i];
+    cairo_set_source_rgb(cr, 0.0, 1, 0.0);
+    cairo_arc(cr, a->x, a->y, a->r, 0, 2 * M_PI);
+    cairo_fill_preserve(cr);
+    cairo_set_source_rgb(cr, 0, 0, 0);
+    cairo_set_line_width(cr, 0.05);
+    cairo_stroke(cr);
+
+    cairo_save(cr);
+    cairo_identity_matrix(cr);
+    cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
+    cairo_set_font_size(cr, 10);
+    cairo_set_source_rgb(cr, 0, 0, 0);
+
+    double label_x = margin + (a->x - min_x) * scale;
+    double label_y = height - (margin + (a->y - min_y) * scale);
+    cairo_text_extents_t extents;
+    cairo_text_extents(cr, a->id, &extents);
+    cairo_move_to(cr, label_x - extents.width / 2, label_y + extents.height / 2);
+    cairo_show_text(cr, a->id);
+    cairo_restore(cr);
+  }
 
   //free
   cairo_destroy(cr);
