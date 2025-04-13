@@ -5,6 +5,9 @@
 #include "antenna.h"
 
 #include <stdbool.h>
+#include <cairo.h>
+#include <cairo-svg.h>
+#include <fontconfig/fontconfig.h>
 
 // Constants
 // ---------
@@ -126,6 +129,75 @@ void print_scene_antennas(const struct Scene* scene);
  * @param scene  The scene whose bounding box is printed
  */
 void print_scene_bounding_box(const struct Scene* scene);
+
+/**
+ * Draws the rectangle and the grid representing the scene
+ *
+ * @param cr    The drawing
+ * @param min_x The minimum x bound
+ * @param min_y The minimum y bound
+ * @param max_x The maximum x bound
+ * @param max_y The maximum y bound
+ */
+void draw_grid(cairo_t* cr, const int min_x, const int min_y, const int max_x, const int max_y);
+
+/**
+ * Draws the graduation around the grid
+ *
+ * @param cr    The drawing
+ * @param margin  The size of the margin of the drawing
+ * @param height  The height of the drawing
+ * @param width   The width of the drawing
+ * @param scale   The scale of each value in the drawing
+ * @param min_x   The minimum x bound
+ * @param min_y   The minimum y bound
+ * @param max_x   The maximum x bound
+ * @param max_y   The maximum y bound
+ */
+void draw_grad(cairo_t* cr, const int margin, const int height, const int width,
+  const int scale, const int min_x, const int min_y, const int max_x, const int max_y);
+
+/**
+ * Draws the constructions on the drawing
+ *
+ * @param scene   The scene being represented
+ * @param cr      The drawing
+ * @param margin  The size of the margin of the drawing
+ * @param height  The height of the drawing
+ * @param scale   The scale of each value in the drawing
+ * @param min_x   The minimum x bound
+ * @param min_y   The minimum y bound
+ */
+void draw_constructions(const struct Scene* scene, cairo_t* cr, const int margin, const int height,
+  const int scale, const int min_x, const int min_y);
+
+/**
+ * Draws the antennas on the drawing
+ *
+ * @param scene   The scene being represented
+ * @param cr      The drawing
+ * @param margin  The size of the margin of the drawing
+ * @param height  The height of the drawing
+ * @param scale   The scale of each value in the drawing
+ * @param min_x   The minimum x bound
+ * @param min_y   The minimum y bound
+ */
+void draw_antennas(const struct  Scene* scene, cairo_t* cr, const int margin, const int height,
+  const int scale, const int min_x, const int min_y);
+
+/**
+ * Draws the scene elements on the drawing
+ *
+ * @param scene   The scene being represented
+ * @param cr      The drawing
+ * @param margin  The size of the margin of the drawing
+ * @param height  The height of the drawing
+ * @param scale   The scale of each value in the drawing
+ * @param min_x   The minimum x bound
+ * @param min_y   The minimum y bound
+ */
+void draw_elems(const struct Scene* scene, cairo_t* cr, const int margin, const int height,
+  const int scale, const int min_x, const int min_y);
 
 /**
  * Creates a drawing that represents a scene

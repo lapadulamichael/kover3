@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <fontconfig/fontconfig.h>
 
 #include "scene.h"
 #include "validation.h"

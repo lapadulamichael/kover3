@@ -1,8 +1,5 @@
 #include "scene.h"
 
-#include <cairo.h>
-#include <cairo-svg.h>
-#include <fontconfig/fontconfig.h>
 #include <limits.h>
 #include <math.h>
 #include <stdio.h>
