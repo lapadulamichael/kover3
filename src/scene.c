@@ -546,6 +546,25 @@ void draw_scene(struct Scene* scene, const char* filename) {
     cairo_move_to(cr, px, py);
     cairo_show_text(cr, label);
   }
+
+  for (int x = min_x; x <= max_x; x++) {
+    char label[16];
+    snprintf(label, sizeof(label), "%d", x);
+    double px = margin + (x - min_x) * scale;
+    double py = margin - 5;
+    cairo_move_to(cr, px - 5, py);
+    cairo_show_text(cr, label);
+  }
+
+  for (int y = min_y; y <= max_y; y++) {
+    char label[16];
+    snprintf(label, sizeof(label), "%d", y);
+    double py = height - margin - (y - min_y) * scale + 5;
+    double px = width - margin + 5;
+
+    cairo_move_to(cr, px, py);
+    cairo_show_text(cr, label);
+  }
   cairo_translate(cr, margin - min_x * scale, height - margin + min_y * scale);
   cairo_scale(cr, scale, -scale);
 
