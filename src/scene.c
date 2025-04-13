@@ -553,9 +553,9 @@ void draw_scene(struct Scene* scene, const char* filename) {
   for (unsigned int i = 0; i < scene->num_constructions; i++) {
     const struct Construction* c = &scene->constructions[i];
     if (c->type == BUILDING)
-      cairo_set_source_rgb(cr, 0, 0, 1.0);
+      cairo_set_source_rgba(cr, 0, 0, 1.0, 1);
     else
-      cairo_set_source_rgb(cr, 0.5, 0.2, 0.5);
+      cairo_set_source_rgba(cr, 0.5, 0.2, 0.5, 1);
 
     cairo_rectangle(cr, c->x-c->w, c->y-c->h, c->w*2, c->h*2);
     cairo_fill_preserve(cr);
@@ -581,12 +581,10 @@ void draw_scene(struct Scene* scene, const char* filename) {
   //draw antenna
   for (unsigned int i = 0; i < scene->num_antennas; i++) {
     const struct Antenna* a = &scene->antennas[i];
-    cairo_set_source_rgb(cr, 0.0, 1, 0.0);
+    cairo_set_source_rgba(cr, 0.0, 1, 0.0, 0.2);
     cairo_arc(cr, a->x, a->y, a->r, 0, 2 * M_PI);
-    cairo_fill_preserve(cr);
-    cairo_set_source_rgb(cr, 0, 0, 0);
-    cairo_set_line_width(cr, 0.05);
-    cairo_stroke(cr);
+    cairo_set_source_rgba(cr, 0.0, 0.7, 0.0, 0.5); // fill (green w/ transparency)
+    cairo_fill(cr);
 
     cairo_save(cr);
     cairo_identity_matrix(cr);
