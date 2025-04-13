@@ -7,6 +7,7 @@ stages:
 build:
   stage: build
   before_script:
+    - apt-get clean
     - apt-get update
     - apt-get install -y pkg-config libcairo2-dev
   script:
@@ -18,6 +19,7 @@ build:
 test:
   stage: test
   before_script:
+    - apt-get clean
     - apt-get update
     - apt-get install -y pkg-config libcairo2-dev
   script:
