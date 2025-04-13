@@ -9,6 +9,8 @@ test:
 	bats-core/bin/bats test_quality.bats
 	bats-core/bin/bats test_summarize.bats
 	bats-core/bin/bats test_validate.bats
+	bats-core/bin/bats test_draw.bats
+
 
 count:
 	bats-core/bin/bats -c test_kover.bats
@@ -19,3 +21,4 @@ count:
 	bats-core/bin/bats -c test_quality.bats
 	bats-core/bin/bats -c test_summarize.bats
 	bats-core/bin/bats -c test_validate.bats
+	bats-core/bin/bats -c test_draw.bats
