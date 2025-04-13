@@ -133,7 +133,7 @@ void print_scene_bounding_box(const struct Scene* scene);
  * @param scene  The scene that gets drawn
  * @param filename The name of the file that will be created
  */
-void draw_scene(struct Scene* scene, const char* filename);
+void draw_scene(const struct Scene* scene, const char* filename);
 
 // Modifiers
 // ---------
@@ -165,6 +165,6 @@ void add_antenna(struct Scene* scene,
  *
  * @param scene     The scene from which the structs will be freed
  */
-void free_scene(struct Scene* scene);
+void free_scene(const struct Scene* scene);
 
 #endif

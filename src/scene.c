@@ -482,23 +482,7 @@ void get_scene_bounds(const struct Scene* scene, int* min_x, int* max_x, int* mi
   }
 }
 
-void draw_scene(struct Scene* scene, const char* filename) {
-  int min_x, max_x, min_y, max_y;
-  get_scene_bounds(scene, &min_x, &max_x, &min_y, &max_y);
-  int margin = 50;
-  int scale = 20;
-
-  int width = (max_x - min_x) * scale + 2 * margin;
-  int height = (max_y - min_y) * scale + 2 * margin;
-
-  cairo_surface_t* surface = cairo_svg_surface_create(filename, width, height);
-  cairo_t* cr = cairo_create(surface);
-  cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
-
-  //create scene
-  cairo_translate(cr, margin - min_x * scale, margin - min_y * scale);
-  cairo_scale(cr, scale, scale);
-
+void draw_grid(cairo_t* cr, const int min_x, const int min_y, const int max_x, const int max_y) {
   // Grille pointillée
   cairo_set_source_rgba(cr, 1, 1, 1, 1);
   cairo_set_line_width(cr, 0.05);
@@ -520,7 +504,10 @@ void draw_scene(struct Scene* scene, const char* filename) {
   cairo_set_line_width(cr, 0.1);
   cairo_rectangle(cr, min_x, min_y, max_x - min_x, max_y - min_y);
   cairo_stroke(cr);
+}
 
+void draw_grad(cairo_t* cr, const int margin, const int height, const int width,
+  const int scale, const int min_x, const int min_y, const int max_x, const int max_y) {
   //graduation
   cairo_identity_matrix(cr);
   cairo_set_font_size(cr, 10);
@@ -566,10 +553,10 @@ void draw_scene(struct Scene* scene, const char* filename) {
     cairo_move_to(cr, px, py);
     cairo_show_text(cr, label);
   }
-  cairo_translate(cr, margin - min_x * scale, height - margin + min_y * scale);
-  cairo_scale(cr, scale, -scale);
+}
 
-  //draw construction
+void draw_constructions(const struct Scene* scene, cairo_t* cr, const int margin, const int height,
+  const int scale, const int min_x, const int min_y) {
   for (unsigned int i = 0; i < scene->num_constructions; i++) {
     const struct Construction* c = &scene->constructions[i];
     if (c->type == BUILDING)
@@ -596,8 +583,9 @@ void draw_scene(struct Scene* scene, const char* filename) {
     cairo_show_text(cr, c->id);
     cairo_restore(cr);
   }
-
-  //draw antenna
+}
+void draw_antennas(const struct  Scene* scene, cairo_t* cr, const int margin, const int height,
+  const int scale, const int min_x, const int min_y) {
   for (unsigned int i = 0; i < scene->num_antennas; i++) {
     const struct Antenna* a = &scene->antennas[i];
     cairo_set_source_rgba(cr, 0.0, 1, 0.0, 0.2);
@@ -618,6 +606,36 @@ void draw_scene(struct Scene* scene, const char* filename) {
     cairo_show_text(cr, a->id);
     cairo_restore(cr);
   }
+}
+
+void draw_elems(const struct Scene* scene, cairo_t* cr, const int margin, const int height,
+  const int scale, const int min_x, const int min_y) {
+  cairo_translate(cr, margin - min_x * scale, height - margin + min_y * scale);
+  cairo_scale(cr, scale, -scale);
+  draw_constructions(scene, cr, margin, height, scale, min_x, min_y);
+  draw_antennas(scene, cr, margin, height, scale, min_x, min_y);
+}
+
+void draw_scene(const struct Scene* scene, const char* filename) {
+  int min_x, max_x, min_y, max_y;
+  get_scene_bounds(scene, &min_x, &max_x, &min_y, &max_y);
+  int margin = 50;
+  int scale = 20;
+
+  int width = (max_x - min_x) * scale + 2 * margin;
+  int height = (max_y - min_y) * scale + 2 * margin;
+
+  cairo_surface_t* surface = cairo_svg_surface_create(filename, width, height);
+  cairo_t* cr = cairo_create(surface);
+  cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
+
+  //create scene
+  cairo_translate(cr, margin - min_x * scale, margin - min_y * scale);
+  cairo_scale(cr, scale, scale);
+
+  draw_grid(cr, min_x, min_y, max_x, max_y);
+  draw_grad(cr, margin, height, width, scale, min_x, min_y, max_x, max_y);
+  draw_elems(scene, cr, margin, height, scale, min_x, min_y);
 
   //free
   cairo_font_face_t* font_face = cairo_get_font_face(cr);
@@ -682,7 +700,7 @@ void add_antenna(struct Scene* scene,
   ++scene->num_antennas;
 }
 
-void free_scene(struct Scene* scene) {
+void free_scene(const struct Scene* scene) {
   free(scene->antennas);
   free(scene->constructions);
 }

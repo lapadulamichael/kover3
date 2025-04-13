@@ -12,5 +12,4 @@ setup() {
 @test "kover draw draws the scene" {
   run kover draw ../test.svg < "$examples_dir"/3b2a.scene
   assert_success
-
 }

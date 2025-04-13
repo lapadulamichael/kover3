@@ -11,7 +11,6 @@ test:
 	bats-core/bin/bats test_validate.bats
 	bats-core/bin/bats test_draw.bats
 
-
 count:
 	bats-core/bin/bats -c test_kover.bats
 	bats-core/bin/bats -c test_bounding_box.bats
