@@ -485,7 +485,7 @@ void draw_scene(struct Scene* scene, const char* filename) {
   int min_x, max_x, min_y, max_y;
   get_scene_bounds(scene, &min_x, &max_x, &min_y, &max_y);
   int margin = 50;
-  int scale = 10;
+  int scale = 20;
 
   int width = (max_x - min_x) * scale + 2 * margin;
   int height = (max_y - min_y) * scale + 2 * margin;
@@ -498,7 +498,7 @@ void draw_scene(struct Scene* scene, const char* filename) {
   cairo_scale(cr, scale, scale);
 
   // Grille pointillée
-  cairo_set_source_rgba(cr, 0, 0, 0, 0.3);
+  cairo_set_source_rgba(cr, 1, 1, 1, 1);
   cairo_set_line_width(cr, 0.05);
   cairo_set_dash(cr, (double[]){0.2, 0.2}, 2, 0);
 
@@ -511,13 +511,43 @@ void draw_scene(struct Scene* scene, const char* filename) {
     cairo_line_to(cr, max_x, y);
   }
   cairo_stroke(cr);
-  cairo_set_dash(cr, NULL, 0, 0); // enlever pointillé
+  cairo_set_dash(cr, NULL, 0, 0);
 
   //cadre
+  cairo_set_source_rgba(cr, 0, 0, 0, 1);
   cairo_set_line_width(cr, 0.1);
   cairo_rectangle(cr, min_x, min_y, max_x - min_x, max_y - min_y);
   cairo_stroke(cr);
 
+  //graduation
+  cairo_identity_matrix(cr);
+  cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
+  cairo_set_font_size(cr, 10);
+  cairo_set_source_rgb(cr, 0, 0, 0);
+
+  for (int x = min_x; x <= max_x; x++) {
+    char label[16];
+    snprintf(label, sizeof(label), "%d", x);
+    double px = margin + (x - min_x) * scale;
+    double py = height - margin + 15;
+    cairo_move_to(cr, px - 5, py);
+    cairo_show_text(cr, label);
+  }
+
+  for (int y = min_y; y <= max_y; y++) {
+    char label[16];
+    snprintf(label, sizeof(label), "%d", y);
+    double py = height - margin - (y - min_y) * scale + 5;
+    double px = margin - 10;
+
+    cairo_text_extents_t extents;
+    cairo_text_extents(cr, label, &extents);
+    px -= extents.width;
+    cairo_move_to(cr, px, py);
+    cairo_show_text(cr, label);
+  }
+
+  //free
   cairo_destroy(cr);
   cairo_surface_destroy(surface);
 }
