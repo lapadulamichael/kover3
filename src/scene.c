@@ -2,6 +2,7 @@
 
 #include <cairo.h>
 #include <cairo-svg.h>
+#include <fontconfig/fontconfig.h>
 #include <limits.h>
 #include <math.h>
 #include <stdio.h>
@@ -482,6 +483,7 @@ void get_scene_bounds(const struct Scene* scene, int* min_x, int* max_x, int* mi
 }
 
 void draw_scene(struct Scene* scene, const char* filename) {
+  FcInit();
   int min_x, max_x, min_y, max_y;
   get_scene_bounds(scene, &min_x, &max_x, &min_y, &max_y);
   int margin = 50;
@@ -623,6 +625,7 @@ void draw_scene(struct Scene* scene, const char* filename) {
   //free
   cairo_destroy(cr);
   cairo_surface_destroy(surface);
+  FcFini();
 }
 
 // Modifiers
