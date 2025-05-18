@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+<defs>
+<g>
+<g id="glyph-0-0">
+<path d="M 2.75 -7.234375 C 2.09375 -7.234375 1.484375 -6.9375 1.125 -6.4375 C 0.65625 -5.796875 0.4375 -4.84375 0.4375 -3.5 C 0.4375 -1.0625 1.234375 0.234375 2.75 0.234375 C 4.25 0.234375 5.0625 -1.0625 5.0625 -3.4375 C 5.0625 -4.84375 4.84375 -5.78125 4.375 -6.4375 C 4.015625 -6.9375 3.421875 -7.234375 2.75 -7.234375 Z M 2.75 -6.453125 C 3.703125 -6.453125 4.171875 -5.484375 4.171875 -3.515625 C 4.171875 -1.453125 3.703125 -0.5 2.734375 -0.5 C 1.796875 -0.5 1.328125 -1.5 1.328125 -3.484375 C 1.328125 -5.484375 1.796875 -6.453125 2.75 -6.453125 Z M 2.75 -6.453125 "/>
+</g>
+</g>
+</defs>
+<path fill="none" stroke-width="0.05" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(20%, 20%, 20%)" stroke-opacity="1" stroke-dasharray="0.2 0.2" stroke-miterlimit="10" d="M 0 0 L 0 0 M 0 0 L 0 0 " transform="matrix(20, 0, 0, 20, 50, 50)"/>
+<path fill="none" stroke-width="0.1" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 0 0 Z M 0 0 " transform="matrix(20, 0, 0, 20, 50, 50)"/>
+<g fill="rgb(0%, 0%, 0%)" fill-opacity="1">
+<use xlink:href="#glyph-0-0" x="45" y="65"/>
+</g>
+<g fill="rgb(0%, 0%, 0%)" fill-opacity="1">
+<use xlink:href="#glyph-0-0" x="35.359375" y="55"/>
+</g>
+<g fill="rgb(0%, 0%, 0%)" fill-opacity="1">
+<use xlink:href="#glyph-0-0" x="45" y="45"/>
+</g>
+<g fill="rgb(0%, 0%, 0%)" fill-opacity="1">
+<use xlink:href="#glyph-0-0" x="55" y="55"/>
+</g>
+</svg>
