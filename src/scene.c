@@ -1,6 +1,7 @@
 #include "scene.h"
 
 #include <limits.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,51 +36,6 @@ struct ParsedLine {
 
 // Validation
 // ----------
-
-/**
- * Indicates if two intervals are overlapping
- *
- * @param a1  The start of the first interval
- * @param b1  The end of the first interval
- * @param a2  The start of the second interval
- * @param b2  The end of the second interval
- */
-bool are_intervals_overlapping(int a1, int b1, int a2, int b2) {
-  return (a1 <= a2 && a2 < b1 && b1 <= b2) ||
-         (a2 <= a1 && a1 < b2 && b2 <= b1);
-}
-
-/**
- * Indicates if two constructions are overlapping
- *
- * Two constructions are overlapping if their intersection has a strictly
- * positive area.
- *
- * @param construction1  The first construction
- * @param construction2  The second construction
- */
-bool are_constructions_overlapping(const struct Construction* construction1,
-                                   const struct Construction* construction2) {
-  return are_intervals_overlapping(construction1->x - construction1->w,
-                                   construction1->x + construction1->w,
-                                   construction2->x - construction2->w,
-                                   construction2->x + construction2->w) &&
-         are_intervals_overlapping(construction1->y - construction1->h,
-                                   construction1->y + construction1->h,
-                                   construction2->y - construction2->h,
-                                   construction2->y + construction2->h);
-}
-
-/**
- * Indicates if two antennas have the same position
- *
- * @param antenna1  The first antenna
- * @param antenna2  The second antenna
- */
-bool have_antennas_same_position(const struct Antenna* antenna1,
-                                 const struct Antenna* antenna2) {
-  return antenna1->x == antenna2->x && antenna1->y == antenna2->y;
-}
 
 /**
  * Checks if the constructions of a scene are valid.
@@ -340,6 +296,10 @@ char quality(const struct Scene* scene,
 void initialize_empty_scene(struct Scene* scene) {
   scene->num_constructions = 0;
   scene->num_antennas = 0;
+  scene->antennas = malloc(sizeof(struct Antenna));
+  scene->constructions = malloc(sizeof(struct Construction));
+  scene->capacity_antennas = 1;
+  scene->capacity_constructions = 1;
 }
 
 void load_scene_from_stdin(struct Scene* scene, bool validate) {
@@ -401,14 +361,6 @@ int scene_num_houses(const struct Scene* scene) {
   for (unsigned int c = 0; c < scene->num_constructions; ++c)
     num_houses += scene->constructions[c].type == HOUSE;
   return num_houses;
-}
-
-const char* construction_type(const struct Construction* construction) {
-  switch (construction->type) {
-    case BUILDING: return "building";
-    case HOUSE:    return "house";
-  }
-  return "??";
 }
 
 void print_scene_quality(const struct Scene* scene) {
@@ -497,6 +449,198 @@ void print_scene_bounding_box(const struct Scene* scene) {
   printf("bounding box [%d, %d] x [%d, %d]\n", xmin, xmax, ymin, ymax);
 }
 
+void get_scene_bounds(const struct Scene* scene, int* min_x, int* max_x, int* min_y, int* max_y) {
+  if (scene->num_constructions == 0 && scene->num_antennas == 0) {
+    *min_x = *max_x = *min_y = *max_y = 0;
+    return;
+  }
+  *min_x = INT_MAX;
+  *min_y = INT_MAX;
+  *max_y = INT_MIN;
+  *max_x = INT_MIN;
+  for (unsigned int c = 0; c < scene->num_constructions; ++c) {
+    int x = scene->constructions[c].x,
+        y = scene->constructions[c].y,
+        w = scene->constructions[c].w,
+        h = scene->constructions[c].h;
+    *min_x = x - w < *min_x ? x - w : *min_x;
+    *max_x = x + w > *max_x ? x + w : *max_x;
+    *min_y = y - h < *min_y ? y - h : *min_y;
+    *max_y = y + h > *max_y ? y + h : *max_y;
+  }
+  for (unsigned int a = 0; a < scene->num_antennas; ++a) {
+    int x = scene->antennas[a].x,
+        y = scene->antennas[a].y,
+        r = scene->antennas[a].r;
+    *min_x = x - r < *min_x ? x - r : *min_x;
+    *max_x = x + r > *max_x ? x + r : *max_x;
+    *min_y = y - r < *min_y ? y - r : *min_y;
+    *max_y = y + r > *max_y ? y + r : *max_y;
+  }
+}
+
+void draw_grid(cairo_t* cr, const int min_x, const int min_y, const int max_x, const int max_y) {
+  // Grille pointillée
+  cairo_set_source_rgba(cr, 0.2, 0.2, 0.2, 1);
+  cairo_set_line_width(cr, 0.05);
+  cairo_set_dash(cr, (double[]){0.2, 0.2}, 2, 0);
+
+  for (int x = min_x; x <= max_x; x++) {
+    cairo_move_to(cr, x, min_y);
+    cairo_line_to(cr, x, max_y);
+  }
+  for (int y = min_y; y <= max_y; y++) {
+    cairo_move_to(cr, min_x, y);
+    cairo_line_to(cr, max_x, y);
+  }
+  cairo_stroke(cr);
+  cairo_set_dash(cr, NULL, 0, 0);
+
+  //cadre
+  cairo_set_source_rgba(cr, 0, 0, 0, 1);
+  cairo_set_line_width(cr, 0.1);
+  cairo_rectangle(cr, min_x, min_y, max_x - min_x, max_y - min_y);
+  cairo_stroke(cr);
+}
+
+void draw_grad(cairo_t* cr, const int margin, const int height, const int width,
+  const int scale, const int min_x, const int min_y, const int max_x, const int max_y) {
+  //graduation
+  cairo_identity_matrix(cr);
+  cairo_set_font_size(cr, 10);
+  cairo_set_source_rgb(cr, 0, 0, 0);
+
+  for (int x = min_x; x <= max_x; x++) {
+    char label[16];
+    snprintf(label, sizeof(label), "%d", x);
+    double px = margin + (x - min_x) * scale;
+    double py = height - margin + 15;
+    cairo_move_to(cr, px - 5, py);
+    cairo_show_text(cr, label);
+  }
+
+  for (int y = min_y; y <= max_y; y++) {
+    char label[16];
+    snprintf(label, sizeof(label), "%d", y);
+    double py = height - margin - (y - min_y) * scale + 5;
+    double px = margin - 10;
+
+    cairo_text_extents_t extents;
+    cairo_text_extents(cr, label, &extents);
+    px -= extents.width;
+    cairo_move_to(cr, px, py);
+    cairo_show_text(cr, label);
+  }
+
+  for (int x = min_x; x <= max_x; x++) {
+    char label[16];
+    snprintf(label, sizeof(label), "%d", x);
+    double px = margin + (x - min_x) * scale;
+    double py = margin - 5;
+    cairo_move_to(cr, px - 5, py);
+    cairo_show_text(cr, label);
+  }
+
+  for (int y = min_y; y <= max_y; y++) {
+    char label[16];
+    snprintf(label, sizeof(label), "%d", y);
+    double py = height - margin - (y - min_y) * scale + 5;
+    double px = width - margin + 5;
+
+    cairo_move_to(cr, px, py);
+    cairo_show_text(cr, label);
+  }
+}
+
+void draw_constructions(const struct Scene* scene, cairo_t* cr, const int margin, const int height,
+  const int scale, const int min_x, const int min_y) {
+  for (unsigned int i = 0; i < scene->num_constructions; i++) {
+    const struct Construction* c = &scene->constructions[i];
+    if (c->type == BUILDING)
+      cairo_set_source_rgba(cr, 0, 0, 1.0, 1);
+    else
+      cairo_set_source_rgba(cr, 0.5, 0.2, 0.5, 1);
+
+    cairo_rectangle(cr, c->x-c->w, c->y-c->h, c->w*2, c->h*2);
+    cairo_fill_preserve(cr);
+    cairo_set_source_rgb(cr, 0, 0, 0);
+    cairo_set_line_width(cr, 0.05);
+    cairo_stroke(cr);
+
+    cairo_save(cr);
+    cairo_identity_matrix(cr);
+    cairo_set_font_size(cr, 10);
+    cairo_set_source_rgb(cr, 0, 0, 0);
+
+    double label_x = margin + (c->x - min_x) * scale;
+    double label_y = height - (margin + (c->y - min_y) * scale);
+    cairo_text_extents_t extents;
+    cairo_text_extents(cr, c->id, &extents);
+    cairo_move_to(cr, label_x - extents.width / 2, label_y + extents.height / 2);
+    cairo_show_text(cr, c->id);
+    cairo_restore(cr);
+  }
+}
+void draw_antennas(const struct  Scene* scene, cairo_t* cr, const int margin, const int height,
+  const int scale, const int min_x, const int min_y) {
+  for (unsigned int i = 0; i < scene->num_antennas; i++) {
+    const struct Antenna* a = &scene->antennas[i];
+    cairo_set_source_rgba(cr, 0.0, 1, 0.0, 0.2);
+    cairo_arc(cr, a->x, a->y, a->r, 0, 2 * M_PI);
+    cairo_set_source_rgba(cr, 0.0, 0.7, 0.0, 0.5); // fill (green w/ transparency)
+    cairo_fill(cr);
+
+    cairo_save(cr);
+    cairo_identity_matrix(cr);
+    cairo_set_font_size(cr, 10);
+    cairo_set_source_rgb(cr, 0, 0, 0);
+
+    double label_x = margin + (a->x - min_x) * scale;
+    double label_y = height - (margin + (a->y - min_y) * scale);
+    cairo_text_extents_t extents;
+    cairo_text_extents(cr, a->id, &extents);
+    cairo_move_to(cr, label_x - extents.width / 2, label_y + extents.height / 2);
+    cairo_show_text(cr, a->id);
+    cairo_restore(cr);
+  }
+}
+
+void draw_elems(const struct Scene* scene, cairo_t* cr, const int margin, const int height,
+  const int scale, const int min_x, const int min_y) {
+  cairo_translate(cr, margin - min_x * scale, height - margin + min_y * scale);
+  cairo_scale(cr, scale, -scale);
+  draw_constructions(scene, cr, margin, height, scale, min_x, min_y);
+  draw_antennas(scene, cr, margin, height, scale, min_x, min_y);
+}
+
+void draw_scene(const struct Scene* scene, const char* filename) {
+  int min_x, max_x, min_y, max_y;
+  get_scene_bounds(scene, &min_x, &max_x, &min_y, &max_y);
+  int margin = 50;
+  int scale = 20;
+
+  int width = (max_x - min_x) * scale + 2 * margin;
+  int height = (max_y - min_y) * scale + 2 * margin;
+
+  cairo_surface_t* surface = cairo_svg_surface_create(filename, width, height);
+  cairo_t* cr = cairo_create(surface);
+  cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
+
+  //create scene
+  cairo_translate(cr, margin - min_x * scale, margin - min_y * scale);
+  cairo_scale(cr, scale, scale);
+
+  draw_grid(cr, min_x, min_y, max_x, max_y);
+  draw_grad(cr, margin, height, width, scale, min_x, min_y, max_x, max_y);
+  draw_elems(scene, cr, margin, height, scale, min_x, min_y);
+
+  //free
+  cairo_font_face_t* font_face = cairo_get_font_face(cr);
+  cairo_font_face_destroy(font_face);
+  cairo_destroy(cr);
+  cairo_surface_destroy(surface);
+}
+
 // Modifiers
 // ---------
 
@@ -511,6 +655,11 @@ void add_construction(struct Scene* scene,
       strcmp(construction->id, scene->constructions[c].id) == 0)
     report_error_non_unique_identifiers(construction_type(construction),
                                         construction->id, validate);
+  if (scene->num_constructions == scene->capacity_constructions) {
+    struct Construction* new_constructions = realloc(scene->constructions, (scene->capacity_constructions*2) * sizeof(*scene->constructions));
+    scene->capacity_constructions *=2;
+    scene->constructions = new_constructions;
+  }
   for (unsigned int c2 = scene->num_constructions; c2 > c; --c2)
     scene->constructions[c2] = scene->constructions[c2 - 1];
   struct Construction* scene_construction = scene->constructions + c;
@@ -533,6 +682,11 @@ void add_antenna(struct Scene* scene,
   if (a < scene->num_antennas &&
       strcmp(antenna->id, scene->antennas[a].id) == 0)
     report_error_non_unique_identifiers("antenna", antenna->id, validate);
+  if (scene->num_antennas == scene->capacity_antennas) {
+    struct Antenna* new_antennas = realloc(scene->antennas, (scene->capacity_antennas*2) * sizeof(struct Antenna));
+    scene->capacity_antennas *=2;
+    scene->antennas = new_antennas;
+  }
   for (unsigned int a2 = scene->num_antennas; a2 > a; --a2)
     scene->antennas[a2] = scene->antennas[a2 - 1];
   struct Antenna* scene_antenna = scene->antennas + a;
@@ -541,4 +695,9 @@ void add_antenna(struct Scene* scene,
   scene_antenna->y = antenna->y;
   scene_antenna->r = antenna->r;
   ++scene->num_antennas;
+}
+
+void free_scene(const struct Scene* scene) {
+  free(scene->antennas);
+  free(scene->constructions);
 }

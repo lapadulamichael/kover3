@@ -22,6 +22,7 @@ SUBCOMMAND is mandatory and must take one of the following values:\n\
   quality: reports the cover quality of each construction\n\
   summarize: summarizes the loaded scene\n\
   validate: validates the loaded scene\n\
+  draw-scene: draws the loaded scene\n\
 \n\
 A scene is a text stream that must satisfy the following syntax:\n\
 \n\
@@ -61,6 +62,7 @@ void run_bounding_box_subcommand(void) {
   load_scene_from_stdin(&scene, false);
   validate_scene(&scene, false);
   print_scene_bounding_box(&scene);
+  free_scene(&scene);
 }
 
 /**
@@ -73,6 +75,7 @@ void run_describe_subcommand(void) {
   print_scene_summary(&scene);
   print_scene_constructions(&scene);
   print_scene_antennas(&scene);
+  free_scene(&scene);
 }
 
 /**
@@ -90,6 +93,7 @@ void run_quality_subcommand(void) {
   load_scene_from_stdin(&scene, false);
   validate_scene(&scene, false);
   print_scene_quality(&scene);
+  free_scene(&scene);
 }
 
 /**
@@ -100,6 +104,7 @@ void run_summarize_subcommand(void) {
   load_scene_from_stdin(&scene, false);
   validate_scene(&scene, false);
   print_scene_summary(&scene);
+  free_scene(&scene);
 }
 
 /**
@@ -110,11 +115,22 @@ void run_validate_subcommand(void) {
   load_scene_from_stdin(&scene, true);
   validate_scene(&scene, true);
   printf("ok\n");
+  free_scene(&scene);
+}
+
+/**
+ * Runs the draw subcommand
+ */
+void run_draw_subcommand(const char* filename) {
+  struct Scene scene;
+  load_scene_from_stdin(&scene, false);
+  validate_scene(&scene, false);
+  draw_scene(&scene, filename);
+  free_scene(&scene);
 }
 
 // Main function
 // -------------
-
 /**
  * Main function
  *
@@ -137,7 +153,12 @@ int main(int argc, char* argv[]) {
     run_summarize_subcommand();
   else if (strcmp(subcommand, "validate") == 0)
     run_validate_subcommand();
+  else if (strcmp(subcommand, "draw") == 0) {
+    const char* filename = argv[2];
+    run_draw_subcommand(filename);
+  }
   else
     report_error_unrecognized_subcommand(subcommand);
+  FcFini();
   return 0;
 }

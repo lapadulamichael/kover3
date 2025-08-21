@@ -6,6 +6,10 @@ stages:
 
 build:
   stage: build
+  before_script:
+    - apt-get clean
+    - apt-get update
+    - apt-get install -y pkg-config libcairo2-dev libfontconfig1-dev
   script:
     - make build
   artifacts:
@@ -14,5 +18,10 @@ build:
 
 test:
   stage: test
+  before_script:
+    - apt-get clean
+    - rm -rf /var/lib/apt/lists/*
+    - apt-get update
+    - apt-get install -y pkg-config libcairo2-dev libfontconfig1-dev
   script:
     - make test

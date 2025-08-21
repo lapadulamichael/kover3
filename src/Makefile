@@ -1,8 +1,10 @@
 .PHONY: build clean
 
-CFLAGS = -Wall -Wextra
+CFLAGS = -Wall -Wextra $(shell pkg-config --cflags cairo fontconfig)
+LDFLAGS = $(shell pkg-config --libs cairo fontconfig)
+
 exec = kover
-modules = scene validation
+modules = scene validation construction antenna
 modules_c_files = $(patsubst %,%.c,$(modules))
 modules_h_files = $(patsubst %,%.h,$(modules))
 modules_o_files = $(patsubst %,%.o,$(modules))
@@ -10,7 +12,7 @@ modules_o_files = $(patsubst %,%.o,$(modules))
 build: $(exec)
 
 $(exec): $(exec).o $(modules_o_files)
-	gcc $^ -o $@
+	gcc $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 $(exec).o: $(exec).c
 	gcc $(CFLAGS) -c $<

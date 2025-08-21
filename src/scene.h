@@ -1,67 +1,38 @@
 #ifndef SCENE_H_
 #define SCENE_H_
 
+#include "construction.h"
+#include "antenna.h"
+
 #include <stdbool.h>
+#include <cairo.h>
+#include <cairo-svg.h>
+#include <fontconfig/fontconfig.h>
 
 // Constants
 // ---------
 
 // The maximum length of an identifier
 #define MAX_LENGTH_ID 10
-// The maximum number of constructions in a scene
-#define NUM_MAX_CONSTRUCTIONS 100
-// The maximum number of antennas in a scene
-#define NUM_MAX_ANTENNAS 100
 
 // Types
 // -----
-
-// A type of construction
-enum ConstructionType {
-  // A building
-  BUILDING,
-  // A house
-  HOUSE
-};
-
-// A construction
-struct Construction {
-  // The identifier of the construction
-  char id[MAX_LENGTH_ID + 1];
-  // The type of the construction
-  enum ConstructionType type;
-  // The x coordinate of the construction
-  int x;
-  // The y coordinate of the construction
-  int y;
-  // The half width of the construction (half length in x direction)
-  int w;
-  // The half height of the construction (half length in y direction)
-  int h;
-};
-
-// An antenna
-struct Antenna {
-  // The identifier of the antenna
-  char id[MAX_LENGTH_ID + 1];
-  // The x coordinate of the antenna
-  int x;
-  // The y coordinate of the antenna
-  int y;
-  // The radius of the antenna
-  int r;
-};
 
 // A scene
 struct Scene {
   // The number of constructions in the scene
   unsigned int num_constructions;
   // The constructions of the scene
-  struct Construction constructions[NUM_MAX_CONSTRUCTIONS];
+  struct Construction* constructions;
+  // The capacity of constructions
+  unsigned int capacity_constructions;
+
   // The number of antennas in the scene
   unsigned int num_antennas;
   // The antennas of the scene
-  struct Antenna antennas[NUM_MAX_ANTENNAS];
+  struct Antenna* antennas;
+  // The capacity of antennas
+  unsigned int capacity_antennas;
 };
 
 // Construction
@@ -123,13 +94,6 @@ int scene_num_buildings(const struct Scene* scene);
  */
 int scene_num_houses(const struct Scene* scene);
 
-/**
- * Returns the type of construction as a string
- *
- * @param construction  The construction
- * @return              The type
- */
-const char* construction_type(const struct Construction* construction);
 
 /**
  * Prints the quality of the scene to stdout
@@ -166,6 +130,83 @@ void print_scene_antennas(const struct Scene* scene);
  */
 void print_scene_bounding_box(const struct Scene* scene);
 
+/**
+ * Draws the rectangle and the grid representing the scene
+ *
+ * @param cr    The drawing
+ * @param min_x The minimum x bound
+ * @param min_y The minimum y bound
+ * @param max_x The maximum x bound
+ * @param max_y The maximum y bound
+ */
+void draw_grid(cairo_t* cr, const int min_x, const int min_y, const int max_x, const int max_y);
+
+/**
+ * Draws the graduation around the grid
+ *
+ * @param cr    The drawing
+ * @param margin  The size of the margin of the drawing
+ * @param height  The height of the drawing
+ * @param width   The width of the drawing
+ * @param scale   The scale of each value in the drawing
+ * @param min_x   The minimum x bound
+ * @param min_y   The minimum y bound
+ * @param max_x   The maximum x bound
+ * @param max_y   The maximum y bound
+ */
+void draw_grad(cairo_t* cr, const int margin, const int height, const int width,
+  const int scale, const int min_x, const int min_y, const int max_x, const int max_y);
+
+/**
+ * Draws the constructions on the drawing
+ *
+ * @param scene   The scene being represented
+ * @param cr      The drawing
+ * @param margin  The size of the margin of the drawing
+ * @param height  The height of the drawing
+ * @param scale   The scale of each value in the drawing
+ * @param min_x   The minimum x bound
+ * @param min_y   The minimum y bound
+ */
+void draw_constructions(const struct Scene* scene, cairo_t* cr, const int margin, const int height,
+  const int scale, const int min_x, const int min_y);
+
+/**
+ * Draws the antennas on the drawing
+ *
+ * @param scene   The scene being represented
+ * @param cr      The drawing
+ * @param margin  The size of the margin of the drawing
+ * @param height  The height of the drawing
+ * @param scale   The scale of each value in the drawing
+ * @param min_x   The minimum x bound
+ * @param min_y   The minimum y bound
+ */
+void draw_antennas(const struct  Scene* scene, cairo_t* cr, const int margin, const int height,
+  const int scale, const int min_x, const int min_y);
+
+/**
+ * Draws the scene elements on the drawing
+ *
+ * @param scene   The scene being represented
+ * @param cr      The drawing
+ * @param margin  The size of the margin of the drawing
+ * @param height  The height of the drawing
+ * @param scale   The scale of each value in the drawing
+ * @param min_x   The minimum x bound
+ * @param min_y   The minimum y bound
+ */
+void draw_elems(const struct Scene* scene, cairo_t* cr, const int margin, const int height,
+  const int scale, const int min_x, const int min_y);
+
+/**
+ * Creates a drawing that represents a scene
+ *
+ * @param scene  The scene that gets drawn
+ * @param filename The name of the file that will be created
+ */
+void draw_scene(const struct Scene* scene, const char* filename);
+
 // Modifiers
 // ---------
 
@@ -190,5 +231,12 @@ void add_construction(struct Scene* scene,
 void add_antenna(struct Scene* scene,
                  const struct Antenna* antenna,
                  bool validate);
+
+/**
+ * Frees antennas and constructions from a scene
+ *
+ * @param scene     The scene from which the structs will be freed
+ */
+void free_scene(const struct Scene* scene);
 
 #endif
