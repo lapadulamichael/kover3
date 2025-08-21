@@ -236,3 +236,14 @@ $ kover validate < examples/first_line.invalid
 not ok
 error: first line must be exactly 'begin scene'
 ```
+
+### `kover draw`
+
+On peut utiliser la commande `draw` pour générer un fichier contenant
+une représentation graphique d'une scene donnée:
+
+```sh
+$ kover draw test.svg < examples/2b1h2a.scene
+```
+Cela produira un fichier `test.svg` ressemblant à celui-ci :
+![test.svg](test.svg)
